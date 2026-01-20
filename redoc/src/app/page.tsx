@@ -5,13 +5,14 @@ import { Sidebar } from '@/components/Sidebar';
 import { UploadZone } from '@/components/UploadZone';
 import { PDFViewer } from '@/components/PDFViewer';
 import { Editor } from '@/components/Editor';
-import { extractTextFromPDF } from '@/lib/pdf-service';
+import { extractTextFromPDF, extractPDFLayout, PDFPage } from '@/lib/pdf-service';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Maximize2, Sparkles } from 'lucide-react';
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedText, setExtractedText] = useState<string>("");
+  const [pdfPages, setPdfPages] = useState<PDFPage[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
 
@@ -21,7 +22,9 @@ export default function Home() {
     
     try {
       const text = await extractTextFromPDF(selectedFile);
+      const pages = await extractPDFLayout(selectedFile);
       setExtractedText(text);
+      setPdfPages(pages);
       setStep(2);
     } catch (error) {
       alert("Error processing PDF. Please try another file.");
@@ -117,13 +120,26 @@ export default function Home() {
                    <div className="flex items-center justify-between px-2">
                     <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Editable Restored Document</span>
                   </div>
-                  <Editor content={extractedText} fileName={file?.name.replace('.pdf', '') || 'restored'} />
+                  <Editor 
+                    content={extractedText} 
+                    fileName={file?.name.replace('.pdf', '') || 'restored'} 
+                    pdfPages={pdfPages}
+                  />
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
       </main>
+
+      {/* Watermark */}
+      <div className="fixed bottom-6 right-6 z-50 pointer-events-none select-none">
+        <div className="bg-white/90 dark:bg-slate-900/90 border-2 border-slate-900 dark:border-slate-100 px-4 py-2 rounded-xl shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] dark:shadow-[4px_4px_0px_0px_rgba(241,245,249,1)] transform rotate-[-2deg]">
+          <p className="text-slate-900 dark:text-slate-100 text-sm font-bold font-mono tracking-tight">
+            Made by <span className="text-indigo-600 dark:text-indigo-400">HandityaGilang(Garda)</span>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

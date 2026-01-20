@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, History, Settings, LogOut } from 'lucide-react';
+import { FileText, History, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Sidebar() {
@@ -13,10 +13,6 @@ export function Sidebar() {
         <SidebarIcon icon={<History size={20} />} label="History" />
         <SidebarIcon icon={<Settings size={20} />} label="Settings" />
       </nav>
-
-      <div className="mt-auto">
-        <SidebarIcon icon={<LogOut size={20} />} label="Logout" />
-      </div>
     </div>
   );
 }

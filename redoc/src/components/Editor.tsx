@@ -6,15 +6,17 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import { Bold, Italic, List, ListOrdered, Heading1, Heading2, Wand2, Download, FileDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { refineText } from '@/lib/pdf-service';
+import { refineText, PDFPage } from '@/lib/pdf-service';
 import { exportToDocx } from '@/lib/export-service';
+import { exportLayoutToDocx } from '@/lib/layout-export-service';
 
 interface EditorProps {
   content: string;
   fileName: string;
+  pdfPages?: PDFPage[]; // Optional: for layout export
 }
 
-export function Editor({ content, fileName }: EditorProps) {
+export function Editor({ content, fileName, pdfPages }: EditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -114,8 +116,18 @@ export function Editor({ content, fileName }: EditorProps) {
             className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors shadow-sm"
           >
             <FileDown size={16} />
-            Export Word
+            Export Doc
           </button>
+          {pdfPages && (
+            <button
+              onClick={() => exportLayoutToDocx(pdfPages, fileName)}
+              className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-md transition-colors shadow-sm"
+              title="Download with original PDF layout preserved"
+            >
+              <FileDown size={16} />
+              Layout PDF
+            </button>
+          )}
         </div>
       </div>
 
